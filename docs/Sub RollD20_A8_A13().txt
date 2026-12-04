@@ -1,0 +1,22 @@
+Sub RollD20_A8_A13()
+    Dim ws As Worksheet
+    Dim btn As Button
+    Dim rowNum As Long
+    Dim d20 As Integer
+    Dim modifier As Integer
+    
+    Set ws = ActiveSheet
+    Set btn = ws.Buttons(Application.Caller)
+    rowNum = btn.TopLeftCell.Row
+    
+    Randomize
+    d20 = Int((20 * Rnd) + 1)
+    
+    modifier = Val(ws.Cells(rowNum, "D").Value)
+    ws.Cells(rowNum, "A").Value = d20 + modifier
+    
+    ' Tells you the exact cell and value it just wrote
+    MsgBox "Button detected on Row " & rowNum & vbCrLf & _
+           "Rolled: " & d20 & " + " & modifier & " = " & (d20 + modifier) & vbCrLf & _
+           "Written to cell: A" & rowNum
+End Sub

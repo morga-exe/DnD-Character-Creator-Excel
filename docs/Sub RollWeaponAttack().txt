@@ -1,0 +1,51 @@
+Sub RollWeaponAttack()
+    Dim wsChar As Worksheet
+    Dim wsWeapons As Worksheet
+    Dim weaponName As String
+    Dim weaponRow As Range
+    Dim weaponType As String
+    Dim d20Roll As Integer
+    Dim modVal As Double
+    
+    Set wsChar = ThisWorkbook.Sheets("Character Sheet")
+    Set wsWeapons = ThisWorkbook.Sheets("Sheet6")
+    
+    ' --- UPDATE THESE TWO CELLS TO MATCH YOUR SHEET ---
+    weaponName = Trim(wsChar.Range("N24").Value) ' Cell on Character Sheet holding the weapon name
+    Dim targetCell As Range
+    Set targetCell = wsChar.Range("Q24")          ' Cell on Character Sheet where the roll result goes
+    ' --------------------------------------------------
+    
+    If weaponName = "" Then
+        MsgBox "No weapon selected.", vbExclamation
+        Exit Sub
+    End If
+    
+    ' Find the weapon name in Column A of Sheet6 (change "D:D" if weapon names are in a different column)
+    Set weaponRow = wsWeapons.Columns("D:D").Find(What:=weaponName, LookIn:=xlValues, LookAt:=xlWhole, MatchCase:=False)
+    
+    If weaponRow Is Nothing Then
+        MsgBox "Weapon '" & weaponName & "' not found on Sheet6.", vbExclamation
+        Exit Sub
+    End If
+    
+    ' Get the weapon type from Column H of the matching row on Sheet6
+    weaponType = LCase(Trim(wsWeapons.Cells(weaponRow.Row, "H").Value))
+    
+    ' Determine the modifier from D8 (Strength) or D9 (Dexterity)
+    Select Case weaponType
+        Case "melee"
+            modVal = Val(wsChar.Range("D8").Value)
+        Case "ranged"
+            modVal = Val(wsChar.Range("D9").Value)
+        Case "finesse"
+            modVal = WorksheetFunction.Max(Val(wsChar.Range("D8").Value), Val(wsChar.Range("D9").Value))
+        Case Else
+            modVal = 0
+    End Select
+    
+    ' Roll 1-20 and output total
+    Randomize
+    d20Roll = Int((20 * Rnd) + 1)
+    targetCell.Value = d20Roll + modVal
+End Sub
